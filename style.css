@@ -32,6 +32,14 @@ h1 {
   border-radius: 4px;
 }
 
+#priority-input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
 button {
   padding: 8px 12px;
   border: none;
@@ -68,4 +76,29 @@ li button {
   background: #ef4444;
   font-size: 12px;
   padding: 4px 8px;
+}
+
+.priority {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.priority-low {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.priority-medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.priority-high {
+  background: #fee2e2;
+  color: #991b1b;
 }
