@@ -9,6 +9,26 @@
   <div class="app">
     <h1>Task Tracker</h1>
 
+    <div id="summary-cards" class="summary-cards">
+      <div class="card">
+        <div class="card-value" id="count-total">—</div>
+        <div class="card-label">Total</div>
+      </div>
+      <div class="card">
+        <div class="card-value" id="count-active">—</div>
+        <div class="card-label">Active</div>
+      </div>
+      <div class="card">
+        <div class="card-value" id="count-done">—</div>
+        <div class="card-label">Done</div>
+      </div>
+      <div class="card card-high">
+        <div class="card-value" id="count-high">—</div>
+        <div class="card-label">High Priority</div>
+      </div>
+    </div>
+    <div id="summary-error" class="summary-error hidden"></div>
+
     <form id="add-form">
       <input id="title-input" type="text" placeholder="New task..." required />
       <select id="priority-input">
@@ -16,9 +36,44 @@
         <option value="medium" selected>medium</option>
         <option value="high">high</option>
       </select>
+      <select id="category-input">
+        <option value="personal" selected>personal</option>
+        <option value="work">work</option>
+        <option value="shopping">shopping</option>
+      </select>
+      <input id="due-date-input" type="date" title="Due date (optional)" />
       <button type="submit">Add</button>
     </form>
 
+    <div class="controls">
+      <div class="control-group">
+        <label>Status</label>
+        <div class="toggle-group" id="filter-status">
+          <button class="toggle active" data-value="all">All</button>
+          <button class="toggle" data-value="false">Active</button>
+          <button class="toggle" data-value="true">Done</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label for="filter-category">Category</label>
+        <select id="filter-category">
+          <option value="all">All</option>
+          <option value="work">Work</option>
+          <option value="personal">Personal</option>
+          <option value="shopping">Shopping</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="sort-by">Sort by</label>
+        <select id="sort-by">
+          <option value="">Default</option>
+          <option value="priority">Priority</option>
+          <option value="dueDate">Due Date</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="list-status" class="list-status hidden"></div>
     <ul id="task-list"></ul>
   </div>
 
