@@ -42,6 +42,14 @@
         <option value="shopping">shopping</option>
       </select>
       <input id="due-date-input" type="date" title="Due date (optional)" />
+      <select id="recurrence-frequency">
+        <option value="">No repeat</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+      </select>
+      <input id="recurrence-interval" type="number" min="1" value="1" class="hidden" title="Repeat every N" />
+      <input id="recurrence-end-date" type="date" class="hidden" title="Repeat until (optional)" />
       <button type="submit">Add</button>
     </form>
 
@@ -75,6 +83,7 @@
 
     <div id="list-status" class="list-status hidden"></div>
     <ul id="task-list"></ul>
+    <div id="toast" class="toast hidden"></div>
   </div>
 
   <script src="script.js"></script>

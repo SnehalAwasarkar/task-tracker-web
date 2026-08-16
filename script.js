@@ -6,16 +6,26 @@ const titleInput = document.getElementById('title-input')
 const priorityInput = document.getElementById('priority-input')
 const categoryInput = document.getElementById('category-input')
 const dueDateInput = document.getElementById('due-date-input')
+const recurrenceFrequencyInput = document.getElementById('recurrence-frequency')
+const recurrenceIntervalInput = document.getElementById('recurrence-interval')
+const recurrenceEndDateInput = document.getElementById('recurrence-end-date')
 const filterCategoryEl = document.getElementById('filter-category')
 const sortByEl = document.getElementById('sort-by')
 const listStatusEl = document.getElementById('list-status')
 const summaryErrorEl = document.getElementById('summary-error')
+const toastEl = document.getElementById('toast')
 
 const state = {
   statusFilter: 'all',
   categoryFilter: 'all',
   sort: ''
 }
+
+recurrenceFrequencyInput.addEventListener('change', () => {
+  const hasFrequency = recurrenceFrequencyInput.value !== ''
+  recurrenceIntervalInput.classList.toggle('hidden', !hasFrequency)
+  recurrenceEndDateInput.classList.toggle('hidden', !hasFrequency)
+})
 
 document.getElementById('filter-status').addEventListener('click', (e) => {
   const btn = e.target.closest('button.toggle')
@@ -43,6 +53,16 @@ function buildTasksUrl() {
   if (state.sort) params.set('sort', state.sort)
   const qs = params.toString()
   return qs ? `${API_BASE}?${qs}` : API_BASE
+}
+
+let toastTimer = null
+function showToast(message) {
+  toastEl.textContent = message
+  toastEl.classList.remove('hidden')
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toastEl.classList.add('hidden')
+  }, 4000)
 }
 
 async function loadSummary() {
@@ -157,18 +177,67 @@ function render(tasks) {
     deleteBtn.textContent = 'Delete'
     deleteBtn.addEventListener('click', () => deleteTask(task.id))
 
-    li.append(checkbox, label, priorityBadge, categoryBadge, dueDateEl, deleteBtn)
+    const items = [checkbox, label]
+
+    if (task.recurrence) {
+      const repeatBadge = document.createElement('span')
+      repeatBadge.className = 'recurrence-badge'
+      const interval = task.recurrence.interval > 1 ? `${task.recurrence.interval} ` : ''
+      repeatBadge.title = `Repeats every ${interval}${task.recurrence.frequency}`
+      repeatBadge.textContent = '\u21BB'
+      items.push(repeatBadge)
+    }
+
+    items.push(priorityBadge, categoryBadge, dueDateEl)
+
+    if (task.recurrence && !task.done) {
+      const stopBtn = document.createElement('button')
+      stopBtn.textContent = 'Stop repeating'
+      stopBtn.className = 'stop-repeat-btn'
+      stopBtn.addEventListener('click', () => stopRecurrence(task.id, stopBtn))
+      items.push(stopBtn)
+    }
+
+    items.push(deleteBtn)
+    li.append(...items)
     listEl.appendChild(li)
   }
 }
 
 async function toggleDone(task) {
-  await fetch(`${API_BASE}/${task.id}`, {
+  const markingDone = !task.done
+  const res = await fetch(`${API_BASE}/${task.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: task.title, done: !task.done, priority: task.priority, category: task.category, dueDate: task.dueDate })
+    body: JSON.stringify({ title: task.title, done: markingDone, priority: task.priority, category: task.category, dueDate: task.dueDate, recurrence: task.recurrence || null })
   })
+
+  if (res.ok && markingDone && task.recurrence) {
+    const data = await res.json()
+    if (data.nextOccurrence) {
+      showToast(`Next occurrence created for ${formatDate(data.nextOccurrence.dueDate)}`)
+    } else {
+      showToast('This was the last occurrence')
+    }
+  }
+
   refresh()
+}
+
+async function stopRecurrence(id, btn) {
+  btn.disabled = true
+  try {
+    const res = await fetch(`${API_BASE}/${id}/recurrence`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recurrence: null })
+    })
+    if (!res.ok) throw new Error(`${res.status}`)
+    refresh()
+  } catch {
+    btn.disabled = false
+    showToast("Unable to update this task's recurrence. Please try again.")
+  }
 }
 
 async function deleteTask(id) {
@@ -188,15 +257,31 @@ formEl.addEventListener('submit', async (e) => {
   const priority = priorityInput.value
   const category = categoryInput.value
   const dueDate = dueDateInput.value || null
+
+  let recurrence = null
+  const freq = recurrenceFrequencyInput.value
+  if (freq) {
+    recurrence = {
+      frequency: freq,
+      interval: parseInt(recurrenceIntervalInput.value, 10) || 1,
+      endDate: recurrenceEndDateInput.value || null
+    }
+  }
+
   await fetch(API_BASE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, done: false, priority, category, dueDate })
+    body: JSON.stringify({ title, done: false, priority, category, dueDate, recurrence })
   })
   titleInput.value = ''
   priorityInput.value = 'medium'
   categoryInput.value = 'personal'
   dueDateInput.value = ''
+  recurrenceFrequencyInput.value = ''
+  recurrenceIntervalInput.value = '1'
+  recurrenceIntervalInput.classList.add('hidden')
+  recurrenceEndDateInput.value = ''
+  recurrenceEndDateInput.classList.add('hidden')
   refresh()
 })
 

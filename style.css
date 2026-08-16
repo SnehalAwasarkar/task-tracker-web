@@ -250,3 +250,55 @@ li button {
   color: #64748b;
   white-space: nowrap;
 }
+
+/* Recurrence form inputs */
+#recurrence-frequency {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+#recurrence-interval {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 64px;
+}
+
+#recurrence-end-date {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+/* Recurrence badge */
+.recurrence-badge {
+  flex: none;
+  font-size: 14px;
+  color: #6366f1;
+  cursor: default;
+}
+
+/* Stop repeating button */
+li button.stop-repeat-btn {
+  background: #7c3aed;
+}
+
+/* Toast notification */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  z-index: 100;
+  pointer-events: none;
+}
