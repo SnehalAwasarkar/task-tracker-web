@@ -3,6 +3,7 @@ const API_BASE = 'http://localhost:4001/api/tasks'
 const listEl = document.getElementById('task-list')
 const formEl = document.getElementById('add-form')
 const titleInput = document.getElementById('title-input')
+const gmailIdInput = document.getElementById('gmail-id-input')
 const priorityInput = document.getElementById('priority-input')
 const categoryInput = document.getElementById('category-input')
 const dueDateInput = document.getElementById('due-date-input')
@@ -250,10 +251,47 @@ function refresh() {
   loadTasks()
 }
 
+async function exportToExcel() {
+  let res
+  try {
+    res = await fetch(buildTasksUrl())
+  } catch {
+    showToast('Unable to load tasks for export.')
+    return
+  }
+  if (!res.ok) {
+    showToast('Something went wrong. Could not export.')
+    return
+  }
+  const tasks = await res.json()
+  const headers = ['Title', 'Gmail ID', 'Priority', 'Category', 'Due Date', 'Status']
+  const rows = tasks.map(t => [
+    t.title,
+    t.gmailId || '',
+    t.priority || 'medium',
+    t.category || 'personal',
+    t.dueDate ? formatDate(t.dueDate) : 'No due date',
+    t.done ? 'Done' : 'Active'
+  ])
+  const csv = [headers, ...rows]
+    .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n')
+  const blob = new Blob([csv], { type: 'text/csv' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'tasks.csv'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+document.getElementById('export-btn').addEventListener('click', exportToExcel)
+
 formEl.addEventListener('submit', async (e) => {
   e.preventDefault()
   const title = titleInput.value.trim()
   if (!title) return
+  const gmailId = gmailIdInput.value.trim()
   const priority = priorityInput.value
   const category = categoryInput.value
   const dueDate = dueDateInput.value || null
@@ -271,9 +309,10 @@ formEl.addEventListener('submit', async (e) => {
   await fetch(API_BASE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, done: false, priority, category, dueDate, recurrence })
+    body: JSON.stringify({ title, done: false, priority, category, dueDate, recurrence, gmailId })
   })
   titleInput.value = ''
+  gmailIdInput.value = ''
   priorityInput.value = 'medium'
   categoryInput.value = 'personal'
   dueDateInput.value = ''

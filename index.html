@@ -31,6 +31,7 @@
 
     <form id="add-form">
       <input id="title-input" type="text" placeholder="New task..." required />
+      <input id="gmail-id-input" type="text" placeholder="Gmail ID..." />
       <select id="priority-input">
         <option value="low">low</option>
         <option value="medium" selected>medium</option>
@@ -78,6 +79,10 @@
           <option value="priority">Priority</option>
           <option value="dueDate">Due Date</option>
         </select>
+      </div>
+      <div class="control-group">
+        <label>&nbsp;</label>
+        <button id="export-btn" type="button">Export to Excel</button>
       </div>
     </div>
 
